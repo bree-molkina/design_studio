@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block title %}Регистрация — Design.pro{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center my-4">
+    <div class="col-md-6 col-lg-5">
+        <div class="bg-white p-4 rounded border shadow-sm">
+            <h4 class="fw-bold mb-2 text-dark">Регистрация</h4>
+            <p class="text-muted small mb-4">Создайте аккаунт для оформления заявок на дизайн интерьера</p>
+
+            <form method="post" novalidate>
+                {% csrf_token %}
+
+                <div class="mb-3">
+                    <label for="{{ form.fio.id_for_label }}" class="form-label small fw-semibold">ФИО *</label>
+                    {{ form.fio }}
+                    <small class="text-muted d-block mt-1">Только кириллические буквы, дефис и пробелы</small>
+                    {% if form.fio.errors %}
+                        <div class="text-danger small mt-1">{{ form.fio.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="mb-3">
+                    <label for="{{ form.username.id_for_label }}" class="form-label small fw-semibold">Логин *</label>
+                    {{ form.username }}
+                    <small class="text-muted d-block mt-1">Только латиница и дефис</small>
+                    {% if form.username.errors %}
+                        <div class="text-danger small mt-1">{{ form.username.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="mb-3">
+                    <label for="{{ form.email.id_for_label }}" class="form-label small fw-semibold">Email *</label>
+                    {{ form.email }}
+                    {% if form.email.errors %}
+                        <div class="text-danger small mt-1">{{ form.email.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="mb-3">
+                    <label for="{{ form.password.id_for_label }}" class="form-label small fw-semibold">Пароль *</label>
+                    {{ form.password }}
+                    {% if form.password.errors %}
+                        <div class="text-danger small mt-1">{{ form.password.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="mb-3">
+                    <label for="{{ form.password_confirm.id_for_label }}" class="form-label small fw-semibold">Повтор пароля *</label>
+                    {{ form.password_confirm }}
+                    {% if form.password_confirm.errors %}
+                        <div class="text-danger small mt-1">{{ form.password_confirm.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-check mb-4">
+                    {{ form.agree }}
+                    <label class="form-check-label small" for="{{ form.agree.id_for_label }}">
+                        Согласен на обработку персональных данных *
+                    </label>
+                    {% if form.agree.errors %}
+                        <div class="text-danger small mt-1">{{ form.agree.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <button type="submit" class="btn btn-studio w-100 py-2">Зарегистрироваться</button>
+            </form>
+
+            <div class="text-center mt-4 pt-3 border-top small text-muted">
+                Уже зарегистрированы? <a href="{% url 'login' %}" class="text-decoration-none">Войти в аккаунт</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
