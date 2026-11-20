@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+
+{% block title %}Главная — Design.pro{% endblock %}
+
+{% block content %}
+<!-- Информационный блок -->
+<div class="py-4 mb-4 border-bottom">
+    <div class="row align-items-center">
+        <div class="col-lg-8">
+            <span class="badge text-bg-light border mb-2 px-2 py-1 text-uppercase fw-normal small">Студия дизайна интерьеров</span>
+            <h1 class="h2 fw-bold text-dark mb-2">Оформление интерьеров жилых помещений</h1>
+            <p class="text-secondary lead fs-6 mb-0">
+                Загрузите план вашей квартиры или комнаты, и наши специалисты разработают варианты планировки и 3D-визуализации.
+            </p>
+        </div>
+        <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+            {% if not user.is_authenticated %}
+                <a href="{% url 'register' %}" class="btn btn-studio px-3 py-2">Подать заявку</a>
+                <a href="{% url 'login' %}" class="btn btn-outline-secondary ms-1 px-3 py-2">Войти</a>
+            {% elif not user.is_staff and not user.is_superuser %}
+                <a href="{% url 'application_create' %}" class="btn btn-studio px-3 py-2">+ Создать заявку</a>
+                <a href="{% url 'cabinet' %}" class="btn btn-outline-secondary ms-1 px-3 py-2">Мои заявки</a>
+            {% else %}
+                <a href="{% url 'admin_panel' %}" class="btn btn-studio px-3 py-2">Панель управления</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Статистика: счетчик принятых в работу заявок -->
+<div class="stat-banner p-3 mb-5 d-flex flex-wrap justify-content-between align-items-center shadow-sm">
+    <div class="d-flex align-items-center gap-3">
+        <div class="bg-light rounded p-2 text-primary fs-4 border">
+            📊
+        </div>
+        <div>
+            <div class="small text-muted text-uppercase fw-semibold" style="letter-spacing: 0.5px;">Текущая работа студии</div>
+            <div class="text-dark fw-medium">Количество заявок в статусе «Принято в работу»</div>
+        </div>
+    </div>
+    <div class="mt-2 mt-sm-0">
+        <span class="fs-4 fw-bold text-dark bg-light px-3 py-1 rounded border">{{ in_progress_count }}</span>
+    </div>
+</div>
+
+<!-- Блок выполненных проектов -->
+<div class="mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="h4 fw-bold text-dark m-0">Последние выполненные работы</h3>
+        <span class="text-muted small">Не более 4 последних проектов</span>
+    </div>
+
+    {% if completed_apps %}
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+            {% for app in completed_apps %}
+                <div class="col">
+                    <div class="project-card h-100 d-flex flex-column">
+                        <div class="position-relative">
+                            {% if app.design_image %}
+                                <a href="{{ app.design_image.url }}" target="_blank">
+                                    <img src="{{ app.design_image.url }}" alt="{{ app.title }}">
+                                </a>
+                                <span class="badge bg-success position-absolute top-0 end-0 m-2 shadow-sm">Готовый дизайн</span>
+                            {% elif app.photo %}
+                                <a href="{{ app.photo.url }}" target="_blank">
+                                    <img src="{{ app.photo.url }}" alt="{{ app.title }}">
+                                </a>
+                                <span class="badge bg-secondary position-absolute top-0 end-0 m-2 shadow-sm">План помещения</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="p-3 d-flex flex-column flex-grow-1">
+                            <div class="mb-2">
+                                <span class="badge text-bg-light border text-secondary">{{ app.category.name }}</span>
+                            </div>
+                            <h5 class="h6 fw-bold text-dark mb-2">{{ app.title }}</h5>
+
+                            {% if app.photo and app.design_image %}
+                                <div class="mt-auto pt-2 border-top">
+                                    <a href="{{ app.photo.url }}" target="_blank" class="text-decoration-none small text-muted">
+                                        📋 Исходный план помещения
+                                    </a>
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="p-3 pt-0 border-top-0 text-muted small d-flex justify-content-between align-items-center mt-auto">
+                            <span class="badge-status badge-status-completed">Выполнено</span>
+                            <span>{{ app.created_at|date:"d.m.Y H:i" }}</span>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="p-4 text-center text-muted bg-white border rounded">
+            Пока нет выполненных дизайн-проектов.
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
