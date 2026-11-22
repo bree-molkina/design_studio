@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}Новая заявка — Design.pro{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center my-3">
+    <div class="col-md-7 col-lg-6">
+        <div class="bg-white p-4 rounded border shadow-sm">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="fw-bold m-0 text-dark">Новая заявка на дизайн</h4>
+                <a href="{% url 'cabinet' %}" class="btn btn-outline-secondary btn-sm">К моим заявкам</a>
+            </div>
+            <p class="text-muted small mb-4">Заполните поля ниже и прикрепите план или фото комнаты для оценки дизайнером.</p>
+
+            <form method="post" enctype="multipart/form-data" novalidate>
+                {% csrf_token %}
+
+                <div class="mb-3">
+                    <label for="{{ form.title.id_for_label }}" class="form-label small fw-semibold">{{ form.title.label }} *</label>
+                    {{ form.title }}
+                    {% if form.title.errors %}
+                        <div class="text-danger small mt-1">{{ form.title.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="mb-3">
+                    <label for="{{ form.description.id_for_label }}" class="form-label small fw-semibold">{{ form.description.label }} *</label>
+                    {{ form.description }}
+                    {% if form.description.errors %}
+                        <div class="text-danger small mt-1">{{ form.description.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="mb-3">
+                    <label for="{{ form.category.id_for_label }}" class="form-label small fw-semibold">{{ form.category.label }} *</label>
+                    {{ form.category }}
+                    {% if form.category.errors %}
+                        <div class="text-danger small mt-1">{{ form.category.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="mb-4">
+                    <label for="{{ form.photo.id_for_label }}" class="form-label small fw-semibold">{{ form.photo.label }} *</label>
+                    {{ form.photo }}
+                    <small class="text-muted d-block mt-1">Форматы: JPG, JPEG, PNG, BMP (не более 2 МБ)</small>
+                    {% if form.photo.errors %}
+                        <div class="text-danger small mt-1">{{ form.photo.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="d-flex justify-content-between">
+                    <a href="{% url 'cabinet' %}" class="btn btn-outline-secondary">Отмена</a>
+                    <button type="submit" class="btn btn-studio px-4">Отправить заявку</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
