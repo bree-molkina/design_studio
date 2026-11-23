@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block title %}Мои заявки — Design.pro{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="h3 fw-bold text-dark mb-1">Мои заявки на дизайн</h2>
+        <p class="text-muted small m-0">История ваших заявок и текущий статус их выполнения</p>
+    </div>
+    <a href="{% url 'application_create' %}" class="btn btn-studio mt-2 mt-sm-0">+ Создать заявку</a>
+</div>
+
+<!-- Фильтр статусов -->
+<div class="bg-white p-2 rounded border mb-4 d-flex align-items-center gap-2 flex-wrap">
+    <span class="small text-muted fw-semibold px-2">Фильтр:</span>
+    <a href="{% url 'cabinet' %}?status=all"
+       class="btn btn-sm {% if status_filter == 'all' or not status_filter %}btn-dark{% else %}btn-outline-secondary border-0{% endif %}">
+        Все
+    </a>
+    <a href="{% url 'cabinet' %}?status=new"
+       class="btn btn-sm {% if status_filter == 'new' %}btn-dark{% else %}btn-outline-secondary border-0{% endif %}">
+        Новые
+    </a>
+    <a href="{% url 'cabinet' %}?status=in_progress"
+       class="btn btn-sm {% if status_filter == 'in_progress' %}btn-dark{% else %}btn-outline-secondary border-0{% endif %}">
+        В работе
+    </a>
+    <a href="{% url 'cabinet' %}?status=completed"
+       class="btn btn-sm {% if status_filter == 'completed' %}btn-dark{% else %}btn-outline-secondary border-0{% endif %}">
+        Выполненные
+    </a>
+</div>
+
+<!-- Таблица заявок -->
+<div class="bg-white rounded border shadow-sm overflow-hidden">
+    {% if applications %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 table-studio">
+                <thead>
+                    <tr>
+                        <th style="width: 130px;">Дата</th>
+                        <th>Название и описание</th>
+                        <th>Категория</th>
+                        <th style="width: 90px;">План</th>
+                        <th style="width: 140px;">Статус</th>
+                        <th>Ответ дизайн-студии</th>
+                        <th style="width: 110px;">Действие</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for app in applications %}
+                        <tr>
+                            <td class="small text-muted">{{ app.created_at|date:"d.m.Y H:i" }}</td>
+                            <td>
+                                <div class="fw-bold text-dark">{{ app.title }}</div>
+                                <small class="text-secondary d-block">{{ app.description }}</small>
+                            </td>
+                            <td>
+                                <span class="badge text-bg-light border text-secondary">{{ app.category.name }}</span>
+                            </td>
+                            <td>
+                                {% if app.photo %}
+                                    <a href="{{ app.photo.url }}" target="_blank">
+                                        <img src="{{ app.photo.url }}" alt="План" style="width: 55px; height: 55px; object-fit: cover;" class="rounded border">
+                                    </a>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if app.status == 'new' %}
+                                    <span class="badge-status badge-status-new">Новая</span>
+                                {% elif app.status == 'in_progress' %}
+                                    <span class="badge-status badge-status-progress">В работе</span>
+                                {% elif app.status == 'completed' %}
+                                    <span class="badge-status badge-status-completed">Выполнено</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if app.status == 'in_progress' and app.comment %}
+                                    <div class="small p-2 rounded bg-light border">
+                                        <strong class="text-primary">Комментарий:</strong> {{ app.comment }}
+                                    </div>
+                                {% elif app.status == 'completed' and app.design_image %}
+                                    <a href="{{ app.design_image.url }}" target="_blank" class="btn btn-sm btn-outline-success">
+                                        Посмотреть дизайн
+                                    </a>
+                                {% else %}
+                                    <span class="text-muted small">—</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if app.status == 'new' %}
+                                    <a href="{% url 'application_delete' app.pk %}" class="btn btn-sm btn-outline-danger">
+                                        Удалить
+                                    </a>
+                                {% else %}
+                                    <span class="text-muted small">—</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="p-5 text-center text-muted">
+            <p class="fs-6 mb-2">Заявок по выбранному фильтру не найдено.</p>
+            <a href="{% url 'application_create' %}" class="btn btn-outline-dark btn-sm">Создать новую заявку</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
