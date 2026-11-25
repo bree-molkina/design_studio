@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+
+{% block title %}Панель администратора — Design.pro{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h2 class="h3 fw-bold text-dark mb-1">Панель управления администратора</h2>
+    <p class="text-muted small m-0">Обработка клиентских заявок и управление категориями услуг студии</p>
+</div>
+
+<div class="row g-4">
+    <!-- Список заявок -->
+    <div class="col-lg-8">
+        <div class="bg-white rounded border shadow-sm overflow-hidden mb-4">
+            <div class="p-3 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <h5 class="fw-bold m-0 text-dark">Все заявки клиентов</h5>
+                <div class="d-flex gap-1">
+                    <a href="{% url 'admin_panel' %}?status=all"
+                       class="btn btn-sm {% if status_filter == 'all' or not status_filter %}btn-dark{% else %}btn-outline-secondary border-0{% endif %}">
+                        Все
+                    </a>
+                    <a href="{% url 'admin_panel' %}?status=new"
+                       class="btn btn-sm {% if status_filter == 'new' %}btn-dark{% else %}btn-outline-secondary border-0{% endif %}">
+                        Новые
+                    </a>
+                    <a href="{% url 'admin_panel' %}?status=in_progress"
+                       class="btn btn-sm {% if status_filter == 'in_progress' %}btn-dark{% else %}btn-outline-secondary border-0{% endif %}">
+                        В работе
+                    </a>
+                    <a href="{% url 'admin_panel' %}?status=completed"
+                       class="btn btn-sm {% if status_filter == 'completed' %}btn-dark{% else %}btn-outline-secondary border-0{% endif %}">
+                        Выполненные
+                    </a>
+                </div>
+            </div>
+
+            <div class="p-0">
+                {% if applications %}
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0 table-studio">
+                            <thead>
+                                <tr>
+                                    <th style="width: 50px;">#</th>
+                                    <th style="width: 120px;">Дата</th>
+                                    <th>Клиент</th>
+                                    <th>Заявка</th>
+                                    <th>Категория</th>
+                                    <th style="width: 70px;">План</th>
+                                    <th>Статус</th>
+                                    <th style="width: 140px;">Действие</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for app in applications %}
+                                    <tr>
+                                        <td class="fw-bold text-secondary">#{{ app.pk }}</td>
+                                        <td class="small text-muted">{{ app.created_at|date:"d.m.Y H:i" }}</td>
+                                        <td>
+                                            <div class="fw-semibold text-dark">{{ app.user.username }}</div>
+                                            <small class="text-muted">{{ app.user.fio }}</small>
+                                        </td>
+                                        <td>
+                                            <div class="fw-bold text-dark">{{ app.title }}</div>
+                                            <small class="text-secondary d-block">{{ app.description }}</small>
+                                            {% if app.comment %}
+                                                <small class="text-primary d-block mt-1">Коммент: {{ app.comment }}</small>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <span class="badge text-bg-light border text-secondary">{{ app.category.name }}</span>
+                                        </td>
+                                        <td>
+                                            {% if app.photo %}
+                                                <a href="{{ app.photo.url }}" target="_blank">
+                                                    <img src="{{ app.photo.url }}" alt="План" style="width: 45px; height: 45px; object-fit: cover;" class="rounded border">
+                                                </a>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if app.status == 'new' %}
+                                                <span class="badge-status badge-status-new">Новая</span>
+                                            {% elif app.status == 'in_progress' %}
+                                                <span class="badge-status badge-status-progress">В работе</span>
+                                            {% elif app.status == 'completed' %}
+                                                <span class="badge-status badge-status-completed">Выполнено</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if app.status == 'new' %}
+                                                <a href="{% url 'admin_change_status' app.pk %}" class="btn btn-sm btn-studio">
+                                                    Сменить статус
+                                                </a>
+                                            {% else %}
+                                                <span class="text-muted small">Смена недоступна</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="p-4 text-center text-muted">
+                        Заявок в выбранной категории не найдено.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Управление категориями -->
+    <div class="col-lg-4">
+        <div class="bg-white rounded border shadow-sm p-4 mb-4">
+            <h5 class="fw-bold mb-3 text-dark">Добавить категорию</h5>
+            <form action="{% url 'category_add' %}" method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label for="{{ category_form.name.id_for_label }}" class="form-label small fw-semibold">Название</label>
+                    {{ category_form.name }}
+                </div>
+                <button type="submit" class="btn btn-studio w-100">+ Добавить категорию</button>
+            </form>
+        </div>
+
+        <div class="bg-white rounded border shadow-sm p-4">
+            <h5 class="fw-bold mb-3 text-dark">Категории ({{ categories|length }})</h5>
+            {% if categories %}
+                <ul class="list-group list-group-flush">
+                    {% for cat in categories %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                            <div>
+                                <span class="fw-medium text-dark">{{ cat.name }}</span>
+                                <small class="text-muted d-block">Связано заявок: {{ cat.applications.count }}</small>
+                            </div>
+                            <a href="{% url 'category_delete' cat.pk %}" class="btn btn-sm btn-outline-danger">
+                                Удалить
+                            </a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="text-muted small m-0">Категории еще не добавлены.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
