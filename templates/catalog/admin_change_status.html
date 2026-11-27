@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block title %}Смена статуса #{{ application.pk }} — Design.pro{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center my-3">
+    <div class="col-md-7 col-lg-6">
+        <div class="bg-white p-4 rounded border shadow-sm">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold m-0 text-dark">Смена статуса заявки #{{ application.pk }}</h5>
+                <a href="{% url 'admin_panel' %}" class="btn btn-outline-secondary btn-sm">В панель</a>
+            </div>
+
+            <div class="p-3 bg-light rounded border mb-4">
+                <div class="small mb-1"><span class="text-muted">Заказчик:</span> <strong>{{ application.user.username }} ({{ application.user.fio }})</strong></div>
+                <div class="small mb-1"><span class="text-muted">Название:</span> <strong>{{ application.title }}</strong></div>
+                <div class="small"><span class="text-muted">Текущий статус:</span> <span class="badge-status badge-status-new">Новая</span></div>
+            </div>
+
+            <form method="post" enctype="multipart/form-data" novalidate>
+                {% csrf_token %}
+
+                <div class="mb-3">
+                    <label for="{{ form.status.id_for_label }}" class="form-label small fw-semibold">Новый статус *</label>
+                    {{ form.status }}
+                    {% if form.status.errors %}
+                        <div class="text-danger small mt-1">{{ form.status.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="mb-3" id="commentFieldGroup">
+                    <label for="{{ form.comment.id_for_label }}" class="form-label small fw-semibold">Комментарий администратора</label>
+                    {{ form.comment }}
+                    <small class="text-muted d-block mt-1">Обязательно для статуса «Принято в работу»</small>
+                    {% if form.comment.errors %}
+                        <div class="text-danger small mt-1">{{ form.comment.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="mb-4" id="designImageFieldGroup">
+                    <label for="{{ form.design_image.id_for_label }}" class="form-label small fw-semibold">Файл готового дизайна</label>
+                    {{ form.design_image }}
+                    <small class="text-muted d-block mt-1">Обязательно для статуса «Выполнено» (jpg, jpeg, png, bmp)</small>
+                    {% if form.design_image.errors %}
+                        <div class="text-danger small mt-1">{{ form.design_image.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="d-flex justify-content-between">
+                    <a href="{% url 'admin_panel' %}" class="btn btn-outline-secondary">Отмена</a>
+                    <button type="submit" class="btn btn-studio px-4">Сохранить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    const statusSelect = document.getElementById('id_status');
+    const commentGroup = document.getElementById('commentFieldGroup');
+    const imageGroup = document.getElementById('designImageFieldGroup');
+
+    function toggleFields() {
+        if (!statusSelect) return;
+        if (statusSelect.value === 'in_progress') {
+            commentGroup.classList.remove('d-none');
+            imageGroup.classList.add('d-none');
+        } else if (statusSelect.value === 'completed') {
+            commentGroup.classList.add('d-none');
+            imageGroup.classList.remove('d-none');
+        } else {
+            commentGroup.classList.remove('d-none');
+            imageGroup.classList.remove('d-none');
+        }
+    }
+
+    if (statusSelect) {
+        statusSelect.addEventListener('change', toggleFields);
+        toggleFields();
+    }
+</script>
+{% endblock %}

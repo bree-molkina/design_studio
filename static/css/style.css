@@ -1,0 +1,114 @@
+/* Custom human design for Design.pro */
+:root {
+    --studio-dark: #1e293b;
+    --studio-accent: #0284c7;
+    --studio-muted: #64748b;
+    --studio-border: #e2e8f0;
+    --studio-bg: #f8fafc;
+}
+
+body {
+    background-color: var(--studio-bg);
+    color: #1e293b;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1;
+}
+
+/* Навбар */
+.navbar-studio {
+    background-color: #ffffff;
+    border-bottom: 1px solid var(--studio-border);
+}
+
+.navbar-brand-studio {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #0f172a;
+    letter-spacing: -0.5px;
+    text-decoration: none;
+}
+
+.navbar-brand-studio span {
+    color: var(--studio-accent);
+}
+
+/* Баннер статистики */
+.stat-banner {
+    background: #ffffff;
+    border: 1px solid var(--studio-border);
+    border-radius: 12px;
+}
+
+/* Карточки проектов */
+.project-card {
+    border: 1px solid var(--studio-border);
+    border-radius: 10px;
+    background: #ffffff;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    overflow: hidden;
+}
+
+.project-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.05);
+}
+
+.project-card img {
+    height: 190px;
+    object-fit: cover;
+    width: 100%;
+}
+
+/* Бейджи статусов */
+.badge-status {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.35rem 0.65rem;
+    border-radius: 20px;
+}
+
+.badge-status-new {
+    background-color: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fde68a;
+}
+
+.badge-status-progress {
+    background-color: #e0f2fe;
+    color: #0369a1;
+    border: 1px solid #bae6fd;
+}
+
+.badge-status-completed {
+    background-color: #dcfce7;
+    color: #15803d;
+    border: 1px solid #bbf7d0;
+}
+
+/* Кнопки */
+.btn-studio {
+    background-color: var(--studio-dark);
+    color: #ffffff;
+    border: none;
+    font-weight: 500;
+}
+
+.btn-studio:hover {
+    background-color: #0f172a;
+    color: #ffffff;
+}
+
+/* Таблицы */
+.table-studio th {
+    background-color: #f1f5f9;
+    color: #475569;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
